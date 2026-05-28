@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog sem gestão — apresentação Zalieza</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F4EF;
+  --surface:#FFFFFF;
+  --border-light:#E7E2DB;
+  --muted:#A8A29B;
+  --fg:#2B2B2B;
+  --fg-strong:#111111;
+  --accent:#B48A5A;
+  --accent-secondary:#6E6A63;
+  --font-display:'Fields Display',Georgia,serif;
+  --font-body:'Nunito Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --slide-w:1920;
+  --slide-h:1080;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#222;font-family:var(--font-body);color:var(--fg)}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{width:1920px;height:1080px;transform-origin:center center;position:relative;overflow:hidden;background:var(--bg);box-shadow:0 20px 80px rgba(0,0,0,.3);will-change:transform}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:80px 100px;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;transform:translateX(40px);background:var(--bg)}
+.slide.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.slide.exit-left{opacity:0;transform:translateX(-60px)}
+.slide.exit-right{opacity:0;transform:translateX(60px)}
+
+/* Typography */
+h1{font-family:var(--font-display);font-size:72px;font-weight:500;color:var(--fg-strong);line-height:1.1;margin-bottom:24px}
+h2{font-family:var(--font-display);font-size:52px;font-weight:500;color:var(--fg-strong);line-height:1.15;margin-bottom:20px}
+h3{font-family:var(--font-display);font-size:36px;font-weight:500;color:var(--fg-strong);line-height:1.2;margin-bottom:16px}
+p,li{font-family:var(--font-body);font-size:22px;font-weight:400;color:var(--fg);line-height:1.55;margin-bottom:12px}
+.small{font-size:18px;color:var(--muted)}
+.eyebrow{font-family:var(--font-body);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:12px}
+.accent{color:var(--accent)}
+.highlight{border-left:3px solid var(--accent);padding-left:24px;margin:16px 0}
+
+/* Slide-specific layouts */
+.slide-title{text-align:center;align-items:center}
+.slide-title h1{font-size:80px;margin-bottom:16px}
+.slide-title .sub{font-size:24px;color:var(--muted)}
+.slide-title .brand-line{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-secondary);margin-top:48px}
+
+.slide-risco .risk-num{font-family:var(--font-display);font-size:120px;font-weight:500;color:var(--border-light);line-height:1;margin-bottom:-16px}
+.slide-risco h2{font-size:44px}
+
+.slide-table table{width:100%;border-collapse:collapse;margin-top:20px}
+.slide-table th,.slide-table td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--border-light);font-size:20px}
+.slide-table th{font-family:var(--font-body);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px;color:var(--accent-secondary);border-bottom:2px solid var(--accent)}
+
+ul{list-style:none;padding:0}
+ul li{padding-left:28px;position:relative;margin-bottom:8px}
+ul li::before{content:"";position:absolute;left:0;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:16px}
+
+.badge{display:inline-block;padding:6px 16px;border-radius:0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--border-light);color:var(--accent-secondary);margin-bottom:24px}
+
+/* Navigation */
+#nav{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);padding:10px 24px;border-radius:40px}
+#nav button{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center}
+#nav button:hover{background:rgba(255,255,255,.25)}
+#nav .counter{color:rgba(255,255,255,.7);font-size:14px;font-weight:600;min-width:60px;text-align:center;font-feature-settings:"tnum"}
+#nav .dots{display:flex;gap:6px}
+#nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .3s;cursor:pointer}
+#nav .dot.active{background:var(--accent);width:24px;border-radius:4px}
+
+/* Logo */
+.logo{position:fixed;top:32px;left:40px;z-index:50;font-family:var(--font-display);font-size:20px;color:var(--fg-strong);letter-spacing:.03em;opacity:.6}
+.logo img{height:28px;width:auto}
+
+/* Strong column */
+.col-left,.col-right{flex:1}
+.col-right .stat{font-family:var(--font-display);font-size:64px;color:var(--accent);line-height:1;margin-bottom:8px}
+
+@media(max-width:768px){
+  .slide{padding:40px 32px}
+  h1{font-size:36px}
+  h2{font-size:28px}
+  h3{font-size:22px}
+  p,li{font-size:16px}
+  .columns{grid-template-columns:1fr;gap:20px}
+  .slide-title h1{font-size:36px}
+  .slide-title .sub{font-size:16px}
+  .slide-risco .risk-num{font-size:60px}
+  #nav{bottom:16px;padding:6px 12px;gap:10px}
+  #nav button{width:32px;height:32px;font-size:14px}
+  #nav .counter{font-size:12px;min-width:40px}
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+<div id="frame">
+
+<!-- SLIDE 1 — Title -->
+<section class="slide slide-title active" data-screen-label="01 Título" role="region" aria-label="Slide 1">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="eyebrow">Zalieza Marketing</div>
+    <h1>Blog sem gestão<br><span class="accent">não é ativo, é passivo</span></h1>
+    <p class="sub" style="max-width:700px;margin:20px auto 0">Por que um blog sem cuidado especial pode causar grandes problemas para o seu site — e o que fazer a respeito.</p>
+    <div class="brand-line">Apresentação — 2026</div>
+  </div>
+</section>
+
+<!-- SLIDE 2 — Visão geral -->
+<section class="slide" data-screen-label="02 Visão geral" role="region" aria-label="Slide 2">
+  <div style="max-width:1100px">
+    <div class="badge">Visão geral</div>
+    <h2>Blog não é obrigação.<br>É decisão estratégica.</h2>
+    <p>Ter um blog no site só se torna um ativo real quando existe:</p>
+    <div class="columns" style="margin-top:24px">
+      <div>
+        <ul>
+          <li>Objetivo claro</li>
+          <li>Rotina editorial</li>
+          <li>Responsabilidade interna</li>
+          <li>Revisão constante do conteúdo</li>
+        </ul>
+      </div>
+      <div>
+        <p class="small" style="margin-top:0">Quando isso não existe, o blog deixa de fortalecer a marca e passa a funcionar como um <strong>passivo de comunicação e percepção</strong>.</p>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:32px">
+      <p style="font-size:20px;margin:0">A recomendação mais segura: <strong>estruturar o canal de forma profissional</strong> ou <strong>não criar esse canal agora</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3 — Motivo real -->
+<section class="slide" data-screen-label="03 Motivo real" role="region" aria-label="Slide 3">
+  <div style="max-width:1100px">
+    <div class="badge">Propósito</div>
+    <h2>O motivo real para ter um blog</h2>
+    <p>Um blog faz sentido quando ajuda a empresa a:</p>
+    <div class="columns" style="margin-top:20px">
+      <div>
+        <ul>
+          <li>Responder dúvidas reais do mercado</li>
+          <li>Educar clientes com conteúdo útil</li>
+          <li>Sustentar autoridade no segmento</li>
+          <li>Ampliar presença orgânica</li>
+        </ul>
+      </div>
+      <div>
+        <p class="small" style="margin-top:0">As orientações do Google reforçam: o foco deve estar em <strong>material útil, confiável e pensado para pessoas</strong> — não em páginas publicadas apenas para atrair busca.</p>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:24px">
+      <p style="font-size:20px;margin:0">O blog precisa cumprir função estratégica: apoiar posicionamento, descoberta orgânica, relacionamento e geração de oportunidades — não existir como <strong>item estético do menu</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4 — Quando deixa de ajudar -->
+<section class="slide" data-screen-label="04 Quando deixa de ajudar" role="region" aria-label="Slide 4">
+  <div style="max-width:1100px">
+    <div class="badge">O problema</div>
+    <h2>Quando o blog deixa de ajudar</h2>
+    <p>O problema não está em "ter blog", mas em <strong>manter um blog sem gestão</strong>.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:22px;margin:0">A empresa publica e abandona. A área sinaliza desorganização editorial, enfraquece a percepção de cuidado e expõe conteúdos que já não representam a realidade da empresa.</p>
+    </div>
+    <p style="margin-top:28px;font-size:20px;color:var(--muted)">O Google vem reforçando a redução de visibilidade para conteúdos pouco úteis, pouco originais ou de baixa qualidade — tornando ainda mais arriscado manter páginas antigas, genéricas ou criadas apenas para ranquear.</p>
+  </div>
+</section>
+
+<!-- SLIDE 5 — Risco 1 -->
+<section class="slide slide-risco" data-screen-label="05 Risco 1" role="region" aria-label="Slide 5">
+  <div style="max-width:1100px">
+    <div class="risk-num">01</div>
+    <h2>Passa impressão de abandono</h2>
+    <p style="font-size:24px;margin-top:16px">Quando uma pessoa acessa o site e encontra um blog com publicações antigas, a leitura implícita costuma ser negativa:</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0;font-weight:700">A empresa parece parada, desatualizada ou sem prioridade para a própria comunicação.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">Isso afeta a percepção de credibilidade antes mesmo de qualquer contato comercial.</p>
+  </div>
+</section>
+
+<!-- SLIDE 6 — Risco 2 -->
+<section class="slide slide-risco" data-screen-label="06 Risco 2" role="region" aria-label="Slide 6">
+  <div style="max-width:1100px">
+    <div class="risk-num">02</div>
+    <h2>Enfraquece o desempenho orgânico</h2>
+    <p style="font-size:24px;margin-top:16px">Não se trata de "o Google punir blog desatualizado", mas sim de:</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">Conteúdos pouco úteis, antigos ou fracos perdem competitividade diante de páginas mais relevantes e atualizadas.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">Na prática, um blog mal mantido deixa de ajudar o SEO e se torna um conjunto de URLs improdutivas dentro do domínio.</p>
+  </div>
+</section>
+
+<!-- SLIDE 7 — Risco 3 -->
+<section class="slide slide-risco" data-screen-label="07 Risco 3" role="region" aria-label="Slide 7">
+  <div style="max-width:1100px">
+    <div class="risk-num">03</div>
+    <h2>Compromete a confiança na marca</h2>
+    <p style="font-size:24px;margin-top:16px">Se a empresa quer transmitir consistência, autoridade e domínio do assunto, o blog precisa comprovar isso.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">Posts rasos, sem atualização, sem contexto e sem continuidade contradizem o posicionamento que a marca tenta construir.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">O canal que deveria reforçar autoridade passa a corroê-la.</p>
+  </div>
+</section>
+
+<!-- SLIDE 8 — Risco 4 -->
+<section class="slide slide-risco" data-screen-label="08 Risco 4" role="region" aria-label="Slide 8">
+  <div style="max-width:1100px">
+    <div class="risk-num">04</div>
+    <h2>Mantém informação velha circulando</h2>
+    <p style="font-size:24px;margin-top:16px">Conteúdo sobre serviços, práticas, tecnologia ou orientações de mercado pode envelhecer rapidamente.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">Se ninguém revisa, essas páginas continuam indexadas e seguem sendo encontradas — mesmo já não refletindo a realidade da empresa ou do setor.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">Informação desatualizada circulando como verdade oficial da marca.</p>
+  </div>
+</section>
+
+<!-- SLIDE 9 — Risco 5 -->
+<section class="slide slide-risco" data-screen-label="09 Risco 5" role="region" aria-label="Slide 9">
+  <div style="max-width:1100px">
+    <div class="risk-num">05</div>
+    <h2>Vira um problema interno recorrente</h2>
+    <p style="font-size:24px;margin-top:16px">Sem dono claro, o blog vira uma tarefa difusa.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">A equipe sabe que deveria alimentar o canal, mas como ele não está conectado a uma operação editorial real, ninguém assume de forma consistente.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">A pendência permanece aberta sem gerar retorno proporcional ao esforço.</p>
+  </div>
+</section>
+
+<!-- SLIDE 10 — Lógica de decisão -->
+<section class="slide slide-table" data-screen-label="10 Lógica de decisão" role="region" aria-label="Slide 10">
+  <div style="max-width:1100px">
+    <div class="badge">Decisão</div>
+    <h2>A lógica de decisão</h2>
+    <p>Blog é ativo quando existe gestão; sem gestão, vira passivo.<br>A pergunta certa não é "precisa ou não precisa ter blog", mas sim:</p>
+    <div class="highlight" style="margin:20px 0 28px">
+      <p style="font-size:24px;margin:0;font-weight:700">"A empresa consegue operar esse canal com qualidade?"</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Situação</th>
+          <th>Efeito provável</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Blog ativo e bem gerido</strong></td>
+          <td>Reforça autoridade, aumenta relevância orgânica e apoia geração de oportunidades.</td>
+        </tr>
+        <tr>
+          <td><strong>Blog existente sem gestão</strong></td>
+          <td>Acumula risco reputacional, conteúdo obsoleto e páginas fracas para o domínio.</td>
+        </tr>
+        <tr>
+          <td><strong>Sem blog</strong></td>
+          <td>Cenário neutro; não amplia o canal, mas evita criar um passivo editorial.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SLIDE 11 — O que recomendar -->
+<section class="slide" data-screen-label="11 Recomendar" role="region" aria-label="Slide 11">
+  <div style="max-width:1100px">
+    <div class="badge">Recomendação</div>
+    <h2>O que recomendar para a empresa</h2>
+    <p>Em vez de defender a criação de um blog como obrigação, a recomendação mais responsável é <strong>condicionar o projeto à capacidade real de manutenção</strong>.</p>
+    <div class="columns" style="margin-top:28px">
+      <div>
+        <h3 style="font-size:28px;margin-bottom:12px">Sem estrutura?</h3>
+        <p>O melhor caminho é adiar a iniciativa até que exista alguém responsável — internamente ou com apoio externo.</p>
+      </div>
+      <div>
+        <h3 style="font-size:28px;margin-bottom:12px">Começar pequeno</h3>
+        <p>Um calendário enxuto, com um bom conteúdo por mês, tende a ser mais valioso do que volume sem qualidade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12 — Alternativas inteligentes -->
+<section class="slide" data-screen-label="12 Alternativas" role="region" aria-label="Slide 12">
+  <div style="max-width:1100px">
+    <div class="badge">Curto prazo</div>
+    <h2>Alternativas mais inteligentes<br>enquanto não há estrutura editorial</h2>
+    <div class="columns" style="margin-top:24px">
+      <div>
+        <ul>
+          <li>Páginas institucionais fortes e completas</li>
+          <li>Páginas de serviço bem escritas</li>
+          <li>Presença no Google Search Console para monitorar desempenho</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li>Canais mais simples de sustentar (redes sociais)</li>
+          <li>Frentes de divulgação com foco claro</li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:32px">
+      <p style="font-size:20px;margin:0">Esse caminho preserva a imagem da marca e mantém a comunicação ativa sem abrir um canal que exigirá constância, processo e governança editorial que ainda não existem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 13 — Formulação final -->
+<section class="slide slide-title" data-screen-label="13 Final" role="region" aria-label="Slide 13">
+  <div style="max-width:1000px;margin:0 auto">
+    <h1 style="font-size:72px;margin-bottom:24px">Um blog não é um enfeite do site.<br><span class="accent">É um compromisso editorial.</span></h1>
+    <div class="columns" style="margin-top:40px;text-align:left">
+      <div>
+        <p style="font-size:20px"><strong>Quando existe estratégia, rotina e responsabilidade</strong><br>ele constrói autoridade e presença.</p>
+      </div>
+      <div>
+        <p style="font-size:20px"><strong>Quando não existe gestão</strong><br>ele expõe desorganização, envelhece mal e pode prejudicar mais do que ajudar.</p>
+      </div>
+    </div>
+    <div style="margin-top:60px;border-top:1px solid var(--border-light);padding-top:24px">
+      <p class="small" style="text-align:center">Zalieza Marketing — Marketing de resultados para profissionais descomplicados</p>
+    </div>
+  </div>
+</section>
+
+</div><!-- /#frame -->
+</div><!-- /#stage -->
+
+<!-- Navigation -->
+<div id="nav" role="navigation" aria-label="Navegação dos slides">
+  <button id="prevBtn" aria-label="Slide anterior"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 13</span>
+  <button id="nextBtn" aria-label="Próximo slide"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const counter = document.getElementById('counter');
+  const dots = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  for(let i=0;i<total;i++){
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i===0?' active':'');
+    dot.dataset.index = i;
+    dot.addEventListener('click',()=>goTo(i));
+    dots.appendChild(dot);
+  }
+
+  function update(){
+    counter.textContent = (current+1) + ' / ' + total;
+    document.querySelectorAll('.dot').forEach((d,i)=>{
+      d.classList.toggle('active',i===current);
+    });
+    slides.forEach((s,i)=>{
+      s.classList.remove('active','exit-left','exit-right','enter-right','enter-left');
+      if(i===current){
+        s.classList.add('active');
+      }else if(i<current){
+        s.classList.add('exit-left');
+      }else{
+        s.classList.add('exit-right');
+      }
+    });
+    try{localStorage.setItem('od-slide-index',current)}catch(e){}
+  }
+
+  function goTo(n){
+    if(n<0||n>=total||n===current)return;
+    slides.forEach((s,i)=>{
+      s.classList.remove('active','exit-left','exit-right','enter-right','enter-left');
+      if(i===n){
+        s.classList.add('active');
+      }else if(i<n){
+        s.classList.add('exit-left');
+      }else{
+        s.classList.add('exit-right');
+      }
+    });
+    current=n;
+    update();
+  }
+
+  function next(){goTo(Math.min(current+1,total-1))}
+  function prev(){goTo(Math.max(current-1,0))}
+
+  prevBtn.addEventListener('click',prev);
+  nextBtn.addEventListener('click',next);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();next()}
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();prev()}
+  });
+
+  try{
+    const saved = parseInt(localStorage.getItem('od-slide-index'),10);
+    if(!isNaN(saved)&&saved>=0&&saved<total){
+      current=saved;
+      slides.forEach((s,i)=>{
+        s.classList.remove('active','exit-left','exit-right','enter-right','enter-left');
+        if(i===current){s.classList.add('active')}
+        else if(i<current){s.classList.add('exit-left')}
+        else{s.classList.add('exit-right')}
+      });
+    }
+  }catch(e){}
+  update();
+
+  // Scale to fit
+  function scaleFrame(){
+    const frame=document.getElementById('frame');
+    const stage=document.getElementById('stage');
+    const sw=stage.clientWidth,sh=stage.clientHeight;
+    const sx=sw/1920,sy=sh/1080;
+    const s=Math.min(sx,sy);
+    frame.style.transform='scale('+s+')';
+  }
+  scaleFrame();
+  window.addEventListener('resize',scaleFrame);
+})();
+</script>
+</body>
+</html>

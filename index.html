@@ -1,0 +1,534 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog sem gestão — apresentação Zalieza</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F4EF;
+  --surface:#FFFFFF;
+  --border-light:#E7E2DB;
+  --muted:#A8A29B;
+  --fg:#2B2B2B;
+  --fg-strong:#111111;
+  --accent:#B48A5A;
+  --accent-secondary:#6E6A63;
+  --font-display:'Fields Display',Georgia,serif;
+  --font-body:'Nunito Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --slide-w:1920;
+  --slide-h:1080;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#222;font-family:var(--font-body);color:var(--fg)}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{width:1920px;height:1080px;transform-origin:center center;position:relative;overflow:hidden;background:var(--bg);box-shadow:0 20px 80px rgba(0,0,0,.3);will-change:transform}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:80px 100px;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;transform:translateX(40px);background:var(--bg)}
+.slide.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.slide.exit-left{opacity:0;transform:translateX(-60px)}
+.slide.exit-right{opacity:0;transform:translateX(60px)}
+
+/* Typography */
+h1{font-family:var(--font-display);font-size:72px;font-weight:500;color:var(--fg-strong);line-height:1.1;margin-bottom:24px}
+h2{font-family:var(--font-display);font-size:52px;font-weight:500;color:var(--fg-strong);line-height:1.15;margin-bottom:20px}
+h3{font-family:var(--font-display);font-size:36px;font-weight:500;color:var(--fg-strong);line-height:1.2;margin-bottom:16px}
+p,li{font-family:var(--font-body);font-size:22px;font-weight:400;color:var(--fg);line-height:1.55;margin-bottom:12px}
+.small{font-size:18px;color:var(--muted)}
+.eyebrow{font-family:var(--font-body);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:12px}
+.accent{color:var(--accent)}
+.highlight{border-left:3px solid var(--accent);padding-left:24px;margin:16px 0}
+
+/* Slide-specific layouts */
+.slide-title{text-align:center;align-items:center}
+.slide-title h1{font-size:80px;margin-bottom:16px}
+.slide-title .sub{font-size:24px;color:var(--muted)}
+.slide-title .brand-line{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-secondary);margin-top:48px}
+
+.slide-risco .risk-num{font-family:var(--font-display);font-size:120px;font-weight:500;color:var(--border-light);line-height:1;margin-bottom:-16px}
+.slide-risco h2{font-size:44px}
+
+.slide-table table{width:100%;border-collapse:collapse;margin-top:20px}
+.slide-table th,.slide-table td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--border-light);font-size:20px}
+.slide-table th{font-family:var(--font-body);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px;color:var(--accent-secondary);border-bottom:2px solid var(--accent)}
+
+ul{list-style:none;padding:0}
+ul li{padding-left:28px;position:relative;margin-bottom:8px}
+ul li::before{content:"";position:absolute;left:0;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:16px}
+
+.badge{display:inline-block;padding:6px 16px;border-radius:0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--border-light);color:var(--accent-secondary);margin-bottom:24px}
+
+/* Quiz */
+.quiz-option{display:block;padding:10px 18px;margin-bottom:8px;border:1px solid var(--border-light);cursor:pointer;transition:all .2s;font-size:16px;background:var(--surface)}
+.quiz-option:hover{border-color:var(--accent)}
+.quiz-option.selected{border-color:var(--accent);background:color-mix(in oklch,var(--accent) 8%,var(--surface));font-weight:700}
+.quiz-option input{position:absolute;opacity:0;pointer-events:none}
+.quiz-result{margin-top:24px;padding:20px 24px;background:var(--fg-strong);color:var(--bg);display:none}
+.quiz-result.visible{display:block}
+.quiz-result h3{font-family:var(--font-display);font-size:24px;margin-bottom:8px;color:var(--surface)}
+.quiz-result p{font-size:18px;color:var(--border-light);margin:0}
+.quiz-result .score-bar{height:4px;background:var(--border-light);margin:12px 0;border-radius:0;overflow:hidden}
+.quiz-result .score-fill{height:100%;background:var(--accent);transition:width .6s ease}
+.quiz-btn{display:inline-block;padding:12px 32px;font-family:var(--font-body);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--fg-strong);background:transparent;color:var(--fg-strong);cursor:pointer;transition:all .2s;margin-top:16px}
+.quiz-btn:hover{background:var(--fg-strong);color:var(--surface)}
+
+/* Logo */
+.logo-mark{z-index:10;pointer-events:none}
+.logo-mark svg{display:block;width:100%;height:auto;overflow:visible}
+.logo-mark svg .z1{fill:var(--fg-strong);stroke-width:0}
+.logo-mark svg .z2{fill:var(--accent);stroke-width:0}
+.logo-corner{position:absolute;top:32px;left:40px;width:100px;opacity:.85}
+.slide-title .logo-corner{display:none}
+.slide-title .logo-main{width:260px;margin:0 auto 32px}
+
+/* Navigation */
+#nav{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);padding:10px 24px;border-radius:40px}
+#nav button{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center}
+#nav button:hover{background:rgba(255,255,255,.25)}
+#nav .counter{color:rgba(255,255,255,.7);font-size:14px;font-weight:600;min-width:60px;text-align:center;font-feature-settings:"tnum"}
+#nav .dots{display:flex;gap:6px}
+#nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .3s;cursor:pointer}
+#nav .dot.active{background:var(--accent);width:24px;border-radius:4px}
+
+@media(max-width:768px){
+  .slide{padding:40px 32px}
+  h1{font-size:36px}
+  h2{font-size:28px}
+  h3{font-size:22px}
+  p,li{font-size:16px}
+  .columns{grid-template-columns:1fr;gap:20px}
+  .slide-title h1{font-size:36px}
+  .slide-title .sub{font-size:16px}
+  .slide-risco .risk-num{font-size:60px}
+  #nav{bottom:16px;padding:6px 12px;gap:10px}
+  #nav button{width:32px;height:32px;font-size:14px}
+  #nav .counter{font-size:12px;min-width:40px}
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+<div id="frame">
+<div class="logo-mark logo-corner"><svg viewBox="0 0 1080 719" xmlns="http://www.w3.org/2000/svg"><path class="z2" d="m375.58,655.32h5.73v40.01h-6.47v-26.45l-10.56,19.98h-4.88l-10.61-19.69.06,26.16h-6.47v-40.01h5.79l13.73,26.16,13.68-26.16Z"/><path class="z2" d="m426.26,695.33l-4.03-9.36h-19.47l-4.03,9.36h-7.38l18.1-40.01h5.96l18.1,40.01h-7.26Zm-21.11-15.04h14.64l-7.32-17.03-7.32,17.03Z"/><path class="z2" d="m477,695.33h-7.95l-6.87-12.77c-.64-1.21-1.44-2.06-2.38-2.55-.95-.49-2.14-.74-3.58-.74h-5.56v16.06h-7.21v-40.01h17.71c4.54,0,7.99,1.01,10.36,3.04,2.36,2.02,3.55,4.95,3.55,8.77,0,3.07-.86,5.59-2.58,7.58-1.72,1.99-4.15,3.28-7.29,3.89,2.12.57,3.82,2.06,5.11,4.48l6.7,12.26Zm-10.78-23.24c1.29-1.04,1.93-2.64,1.93-4.79s-.64-3.79-1.93-4.8c-1.29-1-3.31-1.5-6.07-1.5h-9.53v12.66h9.53c2.76,0,4.79-.52,6.07-1.56Z"/><path class="z2" d="m523.36,695.33h-8.91l-18.56-18.61v18.61h-7.32v-40.01h7.32v17.88l17.82-17.88h8.74l-19.35,19.24,20.26,20.77Z"/><path class="z2" d="m531.7,695.33v-40.01h26.79v5.79h-19.64v11.01h18.5v5.73h-18.5v11.69h19.64v5.79h-26.79Z"/><path class="z2" d="m580.28,695.33v-33.99h-13.05v-6.02h33.43v6.02h-13.05v33.99h-7.32Z"/><path class="z2" d="m611.33,695.33v-40.01h7.32v40.01h-7.32Z"/><path class="z2" d="m659.85,655.32h6.87v40.01h-5.5l-21.45-27.92v27.92h-6.81v-40.01h5.45l21.45,27.87v-27.87Z"/><path class="z2" d="m714.39,673.71v19.18c-1.82.91-4.02,1.63-6.61,2.16-2.59.53-5.23.79-7.92.79-4.12,0-7.7-.82-10.73-2.47-3.03-1.65-5.34-4.01-6.95-7.09-1.61-3.08-2.41-6.74-2.41-10.98s.8-7.84,2.41-10.92c1.61-3.08,3.9-5.45,6.87-7.09,2.97-1.65,6.46-2.47,10.47-2.47,2.8,0,5.43.41,7.89,1.22,2.46.81,4.5,1.98,6.13,3.49l-2.44,5.28c-1.85-1.44-3.68-2.47-5.48-3.09-1.8-.62-3.77-.94-5.93-.94-4.12,0-7.24,1.22-9.34,3.66-2.1,2.44-3.15,6.06-3.15,10.87,0,9.84,4.31,14.75,12.94,14.75,2.57,0,5.14-.36,7.72-1.08v-10.04h-8.63v-5.22h15.15Z"/><path class="z1" d="m54.23,563.95c0-1.89.95-4.74,2.53-7.26l98.5-141.76h-53.67c-19.57,0-28.41,15.47-33.47,29.05-2.84,7.58-5.05,12.95-8.52,12.95-2.21,0-3.79-1.58-3.79-3.79v-30.94c0-6.95,4.42-11.05,11.68-11.05h113.97c5.68,0,9.16,3.16,9.16,8.21,0,1.89-.63,4.74-2.53,7.26l-98.5,141.76h56.51c19.58,0,29.05-15.79,33.78-30.31,2.84-7.89,5.05-13.26,8.52-13.26,2.21,0,3.47,1.58,3.47,4.1v32.2c0,6.95-4.42,11.05-11.37,11.05H63.38c-5.68,0-9.16-3.16-9.16-8.21Z"/><path class="z1" d="m210.83,532.38c0-38.2,45.46-52.41,104.82-53.04v-25.26c0-28.73-14.84-42.62-35.99-42.62s-24.31,15.47-27.47,32.83c-1.89,10.1-5.05,19.26-18.63,19.26-10.73,0-16.73-6.31-16.73-15.79,0-18.94,23.36-39.78,65.35-39.78s69.46,18.63,69.46,58.09v89.03c0,5.37,1.26,6.95,4.1,8.52,2.53,1.26,3.47,1.89,3.47,3.79,0,4.74-7.89,7.89-17.05,7.89-15.16,0-24.94-8.52-26.52-22.73-11.68,14.21-29.99,22.73-51.78,22.73-31.89,0-53.04-16.73-53.04-42.94Zm72.62,29.05c12.31,0,24.31-5.37,32.2-14.21v-59.04c-6.31-2.53-12.63-4.1-21.15-4.1-28.73,0-48.62,14.52-48.62,39.15,0,22.73,16.73,38.2,37.57,38.2Z"/><path class="z1" d="m385.11,568.69c0-1.58,1.26-2.84,2.53-4.1,2.21-2.53,4.42-4.74,4.42-10.1v-184.7c0-4.74-2.21-6.95-4.42-9.47-1.89-1.89-3.16-3.16-3.16-5.37,0-2.53,1.89-3.79,4.1-3.79h28.42c6.63,0,11.05,4.42,11.05,11.37v191.96c0,5.37,2.21,7.58,4.42,10.1,1.58,1.26,2.84,2.53,2.84,4.1,0,2.53-1.58,3.47-3.79,3.47h-42.94c-2.21,0-3.47-.95-3.47-3.47Z"/><path class="z1" d="m464.35,568.69c0-1.58,1.26-2.84,2.53-4.1,2.21-2.53,4.42-4.74,4.42-10.1v-124.71c0-4.74-2.21-6.95-4.42-9.47-1.89-1.89-3.16-3.16-3.16-5.37,0-2.53,1.89-3.79,4.1-3.79h28.42c6.63,0,11.05,4.42,11.05,11.37v131.97c0,5.37,2.21,7.58,4.42,10.1,1.58,1.26,2.84,2.53,2.84,4.1,0,2.53-1.58,3.47-3.79,3.47h-42.94c-2.21,0-3.47-.95-3.47-3.47Zm2.53-201.11c0-12.31,8.52-20.52,21.47-20.52s21.15,8.21,21.15,20.52-8.52,20.84-21.15,20.84-21.47-8.21-21.47-20.84Z"/><path class="z1" d="m536.97,491.65c0-49.57,32.52-83.67,82.09-83.67,36.62,0,61.25,18.31,61.25,44.83,0,33.15-37.89,46.09-105.13,47.04,6.31,29.99,24.94,55.25,56.51,55.25,27.47,0,41.36-16.73,45.78-22.73,1.58-2.21,2.53-3.16,3.79-3.16.95,0,1.58.95,1.58,4.1,0,15.79-21.47,41.99-65.04,41.99-47.99,0-80.82-32.52-80.82-83.67Zm37.57,4.42c53.04-1.26,71.98-16.42,71.98-43.88,0-23.68-12-40.73-30.62-40.73-26.21,0-43.25,29.05-43.25,64.41,0,6.95.63,13.58,1.89,20.21Z"/><path class="z1" d="m701.46,563.95c0-1.89.95-4.74,2.53-7.26l98.5-141.76h-53.67c-19.58,0-28.42,15.47-33.47,29.05-2.84,7.58-5.05,12.95-8.52,12.95-2.21,0-3.79-1.58-3.79-3.79v-30.94c0-6.95,4.42-11.05,11.68-11.05h113.97c5.68,0,9.16,3.16,9.16,8.21,0,1.89-.63,4.74-2.53,7.26l-98.5,141.76h56.51c19.57,0,29.05-15.79,33.78-30.31,2.84-7.89,5.05-13.26,8.52-13.26,2.21,0,3.47,1.58,3.47,4.1v32.2c0,6.95-4.42,11.05-11.37,11.05h-117.13c-5.68,0-9.16-3.16-9.16-8.21Z"/><path class="z1" d="m858.06,532.38c0-38.2,45.46-52.41,104.82-53.04v-25.26c0-28.73-14.84-42.62-35.99-42.62s-24.31,15.47-27.47,32.83c-1.89,10.1-5.05,19.26-18.63,19.26-10.73,0-16.73-6.31-16.73-15.79,0-18.94,23.36-39.78,65.35-39.78s69.46,18.63,69.46,58.09v89.03c0,5.37,1.26,6.95,4.1,8.52,2.53,1.26,3.47,1.89,3.47,3.79,0,4.74-7.89,7.89-17.05,7.89-15.16,0-24.94-8.52-26.52-22.73-11.68,14.21-29.99,22.73-51.78,22.73-31.89,0-53.04-16.73-53.04-42.94Zm72.62,29.05c12.31,0,24.31-5.37,32.2-14.21v-59.04c-6.31-2.53-12.63-4.1-21.15-4.1-28.73,0-48.62,14.52-48.62,39.15,0,22.73,16.73,38.2,37.57,38.2Z"/><path class="z2" d="m643.87,148.91l-105.91-104.46c-1.43-1.41-3.36-2.19-5.36-2.18-3.36.13-8.48-.66-10.96,2.29,0,0-31.78,32.17-31.78,32.17-3.97,4-2.21,10.63,3.07,12.53,2.9,1.19,6.22.63,8.42-1.6l23.24-23.51c2.93-2.97,7.71-3.01,10.68-.08,17.34,17.1,71.66,70.69,89.01,87.8,2.97,2.93,3,7.71.06,10.69l-35.46,35.95c-7.97,6.77-16.67,5.09-26.35-2.63-13.97-10.34-31.04-31.74-49.38-25.37-5.39,1.85-6.76,8.67-2.84,12.68,1.98,2.49,5.32,3.66,8.32,2.62,4.62-1.6,7.54.45,8.88,1.82h0c17.8,14.74,44.07,42.69,67.81,25.9,0,0,5.7-4.43,6.84-5.71,0,0,32.93-33.48,41.83-42.57,1.4-1.43,2.17-3.35,2.16-5.34-.11-3.37.65-8.51-2.29-10.98Zm-225.81,18.52l105.91,104.46c1.43,1.41,3.36,2.19,5.36,2.18,3.36-.13,8.48.66,10.96-2.29,0,0,31.78-32.17,31.78-32.17,3.97-4,2.21-10.63-3.07-12.53-2.9-1.19-6.22-.63-8.42,1.6l-23.24,23.51c-2.93,2.97-7.71,3.01-10.68.08-17.34-17.1-71.66-70.69-89.01-87.8-2.97-2.93-3-7.71-.06-10.69l35.46-35.95c7.97-6.77,16.67-5.09,26.35,2.63,13.97,10.34,31.04,31.74,49.38,25.37,5.39-1.85,6.76-8.67,2.84-12.68-1.98-2.49-5.32-3.66-8.32-2.62-4.62,1.6-7.54-.45-8.88-1.82h0c-17.8-14.74-44.07-42.69-67.81-25.9,0,0-5.7,4.43-6.84,5.71,0,0-32.93,33.48-41.83,42.57-1.4,1.43-2.17,3.35-2.16,5.34.11,3.37-.65,8.51,2.29,10.98Z"/></svg></div>
+
+<!-- SLIDE 1 — Title -->
+<section class="slide slide-title active" data-screen-label="01 Título" role="region" aria-label="Slide 1">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="logo-mark logo-main"><svg viewBox="0 0 1080 719" xmlns="http://www.w3.org/2000/svg"><path class="z2" d="m375.58,655.32h5.73v40.01h-6.47v-26.45l-10.56,19.98h-4.88l-10.61-19.69.06,26.16h-6.47v-40.01h5.79l13.73,26.16,13.68-26.16Z"/><path class="z2" d="m426.26,695.33l-4.03-9.36h-19.47l-4.03,9.36h-7.38l18.1-40.01h5.96l18.1,40.01h-7.26Zm-21.11-15.04h14.64l-7.32-17.03-7.32,17.03Z"/><path class="z2" d="m477,695.33h-7.95l-6.87-12.77c-.64-1.21-1.44-2.06-2.38-2.55-.95-.49-2.14-.74-3.58-.74h-5.56v16.06h-7.21v-40.01h17.71c4.54,0,7.99,1.01,10.36,3.04,2.36,2.02,3.55,4.95,3.55,8.77,0,3.07-.86,5.59-2.58,7.58-1.72,1.99-4.15,3.28-7.29,3.89,2.12.57,3.82,2.06,5.11,4.48l6.7,12.26Zm-10.78-23.24c1.29-1.04,1.93-2.64,1.93-4.79s-.64-3.79-1.93-4.8c-1.29-1-3.31-1.5-6.07-1.5h-9.53v12.66h9.53c2.76,0,4.79-.52,6.07-1.56Z"/><path class="z2" d="m523.36,695.33h-8.91l-18.56-18.61v18.61h-7.32v-40.01h7.32v17.88l17.82-17.88h8.74l-19.35,19.24,20.26,20.77Z"/><path class="z2" d="m531.7,695.33v-40.01h26.79v5.79h-19.64v11.01h18.5v5.73h-18.5v11.69h19.64v5.79h-26.79Z"/><path class="z2" d="m580.28,695.33v-33.99h-13.05v-6.02h33.43v6.02h-13.05v33.99h-7.32Z"/><path class="z2" d="m611.33,695.33v-40.01h7.32v40.01h-7.32Z"/><path class="z2" d="m659.85,655.32h6.87v40.01h-5.5l-21.45-27.92v27.92h-6.81v-40.01h5.45l21.45,27.87v-27.87Z"/><path class="z2" d="m714.39,673.71v19.18c-1.82.91-4.02,1.63-6.61,2.16-2.59.53-5.23.79-7.92.79-4.12,0-7.7-.82-10.73-2.47-3.03-1.65-5.34-4.01-6.95-7.09-1.61-3.08-2.41-6.74-2.41-10.98s.8-7.84,2.41-10.92c1.61-3.08,3.9-5.45,6.87-7.09,2.97-1.65,6.46-2.47,10.47-2.47,2.8,0,5.43.41,7.89,1.22,2.46.81,4.5,1.98,6.13,3.49l-2.44,5.28c-1.85-1.44-3.68-2.47-5.48-3.09-1.8-.62-3.77-.94-5.93-.94-4.12,0-7.24,1.22-9.34,3.66-2.1,2.44-3.15,6.06-3.15,10.87,0,9.84,4.31,14.75,12.94,14.75,2.57,0,5.14-.36,7.72-1.08v-10.04h-8.63v-5.22h15.15Z"/><path class="z1" d="m54.23,563.95c0-1.89.95-4.74,2.53-7.26l98.5-141.76h-53.67c-19.57,0-28.41,15.47-33.47,29.05-2.84,7.58-5.05,12.95-8.52,12.95-2.21,0-3.79-1.58-3.79-3.79v-30.94c0-6.95,4.42-11.05,11.68-11.05h113.97c5.68,0,9.16,3.16,9.16,8.21,0,1.89-.63,4.74-2.53,7.26l-98.5,141.76h56.51c19.58,0,29.05-15.79,33.78-30.31,2.84-7.89,5.05-13.26,8.52-13.26,2.21,0,3.47,1.58,3.47,4.1v32.2c0,6.95-4.42,11.05-11.37,11.05H63.38c-5.68,0-9.16-3.16-9.16-8.21Z"/><path class="z1" d="m210.83,532.38c0-38.2,45.46-52.41,104.82-53.04v-25.26c0-28.73-14.84-42.62-35.99-42.62s-24.31,15.47-27.47,32.83c-1.89,10.1-5.05,19.26-18.63,19.26-10.73,0-16.73-6.31-16.73-15.79,0-18.94,23.36-39.78,65.35-39.78s69.46,18.63,69.46,58.09v89.03c0,5.37,1.26,6.95,4.1,8.52,2.53,1.26,3.47,1.89,3.47,3.79,0,4.74-7.89,7.89-17.05,7.89-15.16,0-24.94-8.52-26.52-22.73-11.68,14.21-29.99,22.73-51.78,22.73-31.89,0-53.04-16.73-53.04-42.94Zm72.62,29.05c12.31,0,24.31-5.37,32.2-14.21v-59.04c-6.31-2.53-12.63-4.1-21.15-4.1-28.73,0-48.62,14.52-48.62,39.15,0,22.73,16.73,38.2,37.57,38.2Z"/><path class="z1" d="m385.11,568.69c0-1.58,1.26-2.84,2.53-4.1,2.21-2.53,4.42-4.74,4.42-10.1v-184.7c0-4.74-2.21-6.95-4.42-9.47-1.89-1.89-3.16-3.16-3.16-5.37,0-2.53,1.89-3.79,4.1-3.79h28.42c6.63,0,11.05,4.42,11.05,11.37v191.96c0,5.37,2.21,7.58,4.42,10.1,1.58,1.26,2.84,2.53,2.84,4.1,0,2.53-1.58,3.47-3.79,3.47h-42.94c-2.21,0-3.47-.95-3.47-3.47Z"/><path class="z1" d="m464.35,568.69c0-1.58,1.26-2.84,2.53-4.1,2.21-2.53,4.42-4.74,4.42-10.1v-124.71c0-4.74-2.21-6.95-4.42-9.47-1.89-1.89-3.16-3.16-3.16-5.37,0-2.53,1.89-3.79,4.1-3.79h28.42c6.63,0,11.05,4.42,11.05,11.37v131.97c0,5.37,2.21,7.58,4.42,10.1,1.58,1.26,2.84,2.53,2.84,4.1,0,2.53-1.58,3.47-3.79,3.47h-42.94c-2.21,0-3.47-.95-3.47-3.47Zm2.53-201.11c0-12.31,8.52-20.52,21.47-20.52s21.15,8.21,21.15,20.52-8.52,20.84-21.15,20.84-21.47-8.21-21.47-20.84Z"/><path class="z1" d="m536.97,491.65c0-49.57,32.52-83.67,82.09-83.67,36.62,0,61.25,18.31,61.25,44.83,0,33.15-37.89,46.09-105.13,47.04,6.31,29.99,24.94,55.25,56.51,55.25,27.47,0,41.36-16.73,45.78-22.73,1.58-2.21,2.53-3.16,3.79-3.16.95,0,1.58.95,1.58,4.1,0,15.79-21.47,41.99-65.04,41.99-47.99,0-80.82-32.52-80.82-83.67Zm37.57,4.42c53.04-1.26,71.98-16.42,71.98-43.88,0-23.68-12-40.73-30.62-40.73-26.21,0-43.25,29.05-43.25,64.41,0,6.95.63,13.58,1.89,20.21Z"/><path class="z1" d="m701.46,563.95c0-1.89.95-4.74,2.53-7.26l98.5-141.76h-53.67c-19.58,0-28.42,15.47-33.47,29.05-2.84,7.58-5.05,12.95-8.52,12.95-2.21,0-3.79-1.58-3.79-3.79v-30.94c0-6.95,4.42-11.05,11.68-11.05h113.97c5.68,0,9.16,3.16,9.16,8.21,0,1.89-.63,4.74-2.53,7.26l-98.5,141.76h56.51c19.57,0,29.05-15.79,33.78-30.31,2.84-7.89,5.05-13.26,8.52-13.26,2.21,0,3.47,1.58,3.47,4.1v32.2c0,6.95-4.42,11.05-11.37,11.05h-117.13c-5.68,0-9.16-3.16-9.16-8.21Z"/><path class="z1" d="m858.06,532.38c0-38.2,45.46-52.41,104.82-53.04v-25.26c0-28.73-14.84-42.62-35.99-42.62s-24.31,15.47-27.47,32.83c-1.89,10.1-5.05,19.26-18.63,19.26-10.73,0-16.73-6.31-16.73-15.79,0-18.94,23.36-39.78,65.35-39.78s69.46,18.63,69.46,58.09v89.03c0,5.37,1.26,6.95,4.1,8.52,2.53,1.26,3.47,1.89,3.47,3.79,0,4.74-7.89,7.89-17.05,7.89-15.16,0-24.94-8.52-26.52-22.73-11.68,14.21-29.99,22.73-51.78,22.73-31.89,0-53.04-16.73-53.04-42.94Zm72.62,29.05c12.31,0,24.31-5.37,32.2-14.21v-59.04c-6.31-2.53-12.63-4.1-21.15-4.1-28.73,0-48.62,14.52-48.62,39.15,0,22.73,16.73,38.2,37.57,38.2Z"/><path class="z2" d="m643.87,148.91l-105.91-104.46c-1.43-1.41-3.36-2.19-5.36-2.18-3.36.13-8.48-.66-10.96,2.29,0,0-31.78,32.17-31.78,32.17-3.97,4-2.21,10.63,3.07,12.53,2.9,1.19,6.22.63,8.42-1.6l23.24-23.51c2.93-2.97,7.71-3.01,10.68-.08,17.34,17.1,71.66,70.69,89.01,87.8,2.97,2.93,3,7.71.06,10.69l-35.46,35.95c-7.97,6.77-16.67,5.09-26.35-2.63-13.97-10.34-31.04-31.74-49.38-25.37-5.39,1.85-6.76,8.67-2.84,12.68,1.98,2.49,5.32,3.66,8.32,2.62,4.62-1.6,7.54.45,8.88,1.82h0c17.8,14.74,44.07,42.69,67.81,25.9,0,0,5.7-4.43,6.84-5.71,0,0,32.93-33.48,41.83-42.57,1.4-1.43,2.17-3.35,2.16-5.34-.11-3.37.65-8.51-2.29-10.98Zm-225.81,18.52l105.91,104.46c1.43,1.41,3.36,2.19,5.36,2.18,3.36-.13,8.48.66,10.96-2.29,0,0,31.78-32.17,31.78-32.17,3.97-4,2.21-10.63-3.07-12.53-2.9-1.19-6.22-.63-8.42,1.6l-23.24,23.51c-2.93,2.97-7.71,3.01-10.68.08-17.34-17.1-71.66-70.69-89.01-87.8-2.97-2.93-3-7.71-.06-10.69l35.46-35.95c7.97-6.77,16.67-5.09,26.35,2.63,13.97,10.34,31.04,31.74,49.38,25.37,5.39-1.85,6.76-8.67,2.84-12.68-1.98-2.49-5.32-3.66-8.32-2.62-4.62,1.6-7.54-.45-8.88-1.82h0c-17.8-14.74-44.07-42.69-67.81-25.9,0,0-5.7,4.43-6.84,5.71,0,0-32.93,33.48-41.83,42.57-1.4,1.43-2.17,3.35-2.16,5.34.11,3.37-.65,8.51,2.29,10.98Z"/></svg></div>
+    <h1>Blog sem gestão<br><span class="accent">não é ativo, é passivo</span></h1>
+    <p class="sub" style="max-width:700px;margin:20px auto 0">Por que um blog sem cuidado especial pode causar grandes problemas para o seu site — e o que fazer a respeito.</p>
+    <div class="brand-line">Apresentação — 2026</div>
+  </div>
+</section>
+
+<!-- SLIDE 2 — Visão geral -->
+<section class="slide" data-screen-label="02 Visão geral" role="region" aria-label="Slide 2">
+  <div style="max-width:1100px">
+    <div class="badge">Visão geral</div>
+    <h2>Blog não é obrigação.<br>É decisão estratégica.</h2>
+    <p>Ter um blog no site só se torna um ativo real quando existe:</p>
+    <div class="columns" style="margin-top:24px">
+      <div>
+        <ul>
+          <li>Objetivo claro</li>
+          <li>Rotina editorial</li>
+          <li>Responsabilidade interna</li>
+          <li>Revisão constante do conteúdo</li>
+        </ul>
+      </div>
+      <div>
+        <p class="small" style="margin-top:0">Quando isso não existe, o blog deixa de fortalecer a marca e passa a funcionar como um <strong>passivo de comunicação e percepção</strong>.</p>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:32px">
+      <p style="font-size:20px;margin:0">A recomendação mais segura: <strong>estruturar o canal de forma profissional</strong> ou <strong>não criar esse canal agora</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3 — Motivo real -->
+<section class="slide" data-screen-label="03 Motivo real" role="region" aria-label="Slide 3">
+  <div style="max-width:1100px">
+    <div class="badge">Propósito</div>
+    <h2>O motivo real para ter um blog</h2>
+    <p>Um blog faz sentido quando ajuda a empresa a:</p>
+    <div class="columns" style="margin-top:20px">
+      <div>
+        <ul>
+          <li>Responder dúvidas reais do mercado</li>
+          <li>Educar clientes com conteúdo útil</li>
+          <li>Sustentar autoridade no segmento</li>
+          <li>Ampliar presença orgânica</li>
+        </ul>
+      </div>
+      <div>
+        <p class="small" style="margin-top:0">As orientações do Google reforçam: o foco deve estar em <strong>material útil, confiável e pensado para pessoas</strong> — não em páginas publicadas apenas para atrair busca.</p>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:24px">
+      <p style="font-size:20px;margin:0">O blog precisa cumprir função estratégica: apoiar posicionamento, descoberta orgânica, relacionamento e geração de oportunidades — não existir como <strong>item estético do menu</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4 — Quando deixa de ajudar -->
+<section class="slide" data-screen-label="04 Quando deixa de ajudar" role="region" aria-label="Slide 4">
+  <div style="max-width:1100px">
+    <div class="badge">O problema</div>
+    <h2>Quando o blog deixa de ajudar</h2>
+    <p>O problema não está em "ter blog", mas em <strong>manter um blog sem gestão</strong>.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:22px;margin:0">A empresa publica e abandona. A área sinaliza desorganização editorial, enfraquece a percepção de cuidado e expõe conteúdos que já não representam a realidade da empresa.</p>
+    </div>
+    <p style="margin-top:28px;font-size:20px;color:var(--muted)">O Google vem reforçando a redução de visibilidade para conteúdos pouco úteis, pouco originais ou de baixa qualidade — tornando ainda mais arriscado manter páginas antigas, genéricas ou criadas apenas para ranquear.</p>
+  </div>
+</section>
+
+<!-- SLIDE 5 — Risco 1 -->
+<section class="slide slide-risco" data-screen-label="05 Risco 1" role="region" aria-label="Slide 5">
+  <div style="max-width:1100px">
+    <div class="risk-num">01</div>
+    <h2>Passa impressão de abandono</h2>
+    <p style="font-size:24px;margin-top:16px">Quando uma pessoa acessa o site e encontra um blog com publicações antigas, a leitura implícita costuma ser negativa:</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0;font-weight:700">A empresa parece parada, desatualizada ou sem prioridade para a própria comunicação.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">Isso afeta a percepção de credibilidade antes mesmo de qualquer contato comercial.</p>
+  </div>
+</section>
+
+<!-- SLIDE 6 — Risco 2 -->
+<section class="slide slide-risco" data-screen-label="06 Risco 2" role="region" aria-label="Slide 6">
+  <div style="max-width:1100px">
+    <div class="risk-num">02</div>
+    <h2>Enfraquece o desempenho orgânico</h2>
+    <p style="font-size:24px;margin-top:16px">Não se trata de "o Google punir blog desatualizado", mas sim de:</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">Conteúdos pouco úteis, antigos ou fracos perdem competitividade diante de páginas mais relevantes e atualizadas.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">Na prática, um blog mal mantido deixa de ajudar o SEO e se torna um conjunto de URLs improdutivas dentro do domínio.</p>
+  </div>
+</section>
+
+<!-- SLIDE 7 — Risco 3 -->
+<section class="slide slide-risco" data-screen-label="07 Risco 3" role="region" aria-label="Slide 7">
+  <div style="max-width:1100px">
+    <div class="risk-num">03</div>
+    <h2>Compromete a confiança na marca</h2>
+    <p style="font-size:24px;margin-top:16px">Se a empresa quer transmitir consistência, autoridade e domínio do assunto, o blog precisa comprovar isso.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">Posts rasos, sem atualização, sem contexto e sem continuidade contradizem o posicionamento que a marca tenta construir.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">O canal que deveria reforçar autoridade passa a corroê-la.</p>
+  </div>
+</section>
+
+<!-- SLIDE 8 — Risco 4 -->
+<section class="slide slide-risco" data-screen-label="08 Risco 4" role="region" aria-label="Slide 8">
+  <div style="max-width:1100px">
+    <div class="risk-num">04</div>
+    <h2>Mantém informação velha circulando</h2>
+    <p style="font-size:24px;margin-top:16px">Conteúdo sobre serviços, práticas, tecnologia ou orientações de mercado pode envelhecer rapidamente.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">Se ninguém revisa, essas páginas continuam indexadas e seguem sendo encontradas — mesmo já não refletindo a realidade da empresa ou do setor.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">Informação desatualizada circulando como verdade oficial da marca.</p>
+  </div>
+</section>
+
+<!-- SLIDE 9 — Risco 5 -->
+<section class="slide slide-risco" data-screen-label="09 Risco 5" role="region" aria-label="Slide 9">
+  <div style="max-width:1100px">
+    <div class="risk-num">05</div>
+    <h2>Vira um problema interno recorrente</h2>
+    <p style="font-size:24px;margin-top:16px">Sem dono claro, o blog vira uma tarefa difusa.</p>
+    <div class="highlight" style="margin-top:28px">
+      <p style="font-size:24px;margin:0">A equipe sabe que deveria alimentar o canal, mas como ele não está conectado a uma operação editorial real, ninguém assume de forma consistente.</p>
+    </div>
+    <p style="margin-top:28px;color:var(--muted)">A pendência permanece aberta sem gerar retorno proporcional ao esforço.</p>
+  </div>
+</section>
+
+<!-- SLIDE 10 — Lógica de decisão -->
+<section class="slide slide-table" data-screen-label="10 Lógica de decisão" role="region" aria-label="Slide 10">
+  <div style="max-width:1100px">
+    <div class="badge">Decisão</div>
+    <h2>A lógica de decisão</h2>
+    <p>Blog é ativo quando existe gestão; sem gestão, vira passivo.<br>A pergunta certa não é "precisa ou não precisa ter blog", mas sim:</p>
+    <div class="highlight" style="margin:20px 0 28px">
+      <p style="font-size:24px;margin:0;font-weight:700">"A empresa consegue operar esse canal com qualidade?"</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Situação</th>
+          <th>Efeito provável</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Blog ativo e bem gerido</strong></td>
+          <td>Reforça autoridade, aumenta relevância orgânica e apoia geração de oportunidades.</td>
+        </tr>
+        <tr>
+          <td><strong>Blog existente sem gestão</strong></td>
+          <td>Acumula risco reputacional, conteúdo obsoleto e páginas fracas para o domínio.</td>
+        </tr>
+        <tr>
+          <td><strong>Sem blog</strong></td>
+          <td>Cenário neutro; não amplia o canal, mas evita criar um passivo editorial.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SLIDE 11 — O que recomendar -->
+<section class="slide" data-screen-label="11 Recomendar" role="region" aria-label="Slide 11">
+  <div style="max-width:1100px">
+    <div class="badge">Recomendação</div>
+    <h2>O que recomendar para a empresa</h2>
+    <p>Em vez de defender a criação de um blog como obrigação, a recomendação mais responsável é <strong>condicionar o projeto à capacidade real de manutenção</strong>.</p>
+    <div class="columns" style="margin-top:28px">
+      <div>
+        <h3 style="font-size:28px;margin-bottom:12px">Sem estrutura?</h3>
+        <p>O melhor caminho é adiar a iniciativa até que exista alguém responsável — internamente ou com apoio externo.</p>
+      </div>
+      <div>
+        <h3 style="font-size:28px;margin-bottom:12px">Começar pequeno</h3>
+        <p>Um calendário enxuto, com um bom conteúdo por mês, tende a ser mais valioso do que volume sem qualidade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12 — Alternativas inteligentes -->
+<section class="slide" data-screen-label="12 Alternativas" role="region" aria-label="Slide 12">
+  <div style="max-width:1100px">
+    <div class="badge">Curto prazo</div>
+    <h2>Alternativas mais inteligentes<br>enquanto não há estrutura editorial</h2>
+    <div class="columns" style="margin-top:24px">
+      <div>
+        <ul>
+          <li>Páginas institucionais fortes e completas</li>
+          <li>Páginas de serviço bem escritas</li>
+          <li>Presença no Google Search Console para monitorar desempenho</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li>Canais mais simples de sustentar (redes sociais)</li>
+          <li>Frentes de divulgação com foco claro</li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:32px">
+      <p style="font-size:20px;margin:0">Esse caminho preserva a imagem da marca e mantém a comunicação ativa sem abrir um canal que exigirá constância, processo e governança editorial que ainda não existem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 13 — Quiz diagnóstico -->
+<section class="slide" data-screen-label="13 Diagnóstico" role="region" aria-label="Slide 13">
+  <div style="max-width:1100px;width:100%;margin:0 auto;overflow-y:auto;max-height:100%;padding:20px 0">
+    <div class="badge">Diagnóstico rápido</div>
+    <h2 style="font-size:36px;margin-bottom:6px">Sua empresa precisa de um blog?</h2>
+    <p style="font-size:16px;color:var(--muted);margin-bottom:16px">Responda 8 perguntas objetivas baseadas no que você viu nesta apresentação.</p>
+    <div id="quiz"></div>
+    <div id="quizResult" class="quiz-result">
+      <h3 id="resultTitle"></h3>
+      <div class="score-bar"><div class="score-fill" id="scoreFill"></div></div>
+      <p id="resultText"></p>
+    </div>
+    <button class="quiz-btn" id="quizCalc" style="display:none">Ver resultado</button>
+  </div>
+</section>
+
+<!-- SLIDE 14 — Formulação final -->
+<section class="slide slide-title" data-screen-label="14 Final" role="region" aria-label="Slide 13">
+  <div style="max-width:1000px;margin:0 auto">
+    <h1 style="font-size:72px;margin-bottom:24px">Um blog não é um enfeite do site.<br><span class="accent">É um compromisso editorial.</span></h1>
+    <div class="columns" style="margin-top:40px;text-align:left">
+      <div>
+        <p style="font-size:20px"><strong>Quando existe estratégia, rotina e responsabilidade</strong><br>ele constrói autoridade e presença.</p>
+      </div>
+      <div>
+        <p style="font-size:20px"><strong>Quando não existe gestão</strong><br>ele expõe desorganização, envelhece mal e pode prejudicar mais do que ajudar.</p>
+      </div>
+    </div>
+    <div style="margin-top:60px;border-top:1px solid var(--border-light);padding-top:32px;display:flex;align-items:center;justify-content:center;gap:16px">
+      <div class="logo-mark" style="width:160px"><svg viewBox="0 0 1080 719" xmlns="http://www.w3.org/2000/svg"><path class="z2" d="m375.58,655.32h5.73v40.01h-6.47v-26.45l-10.56,19.98h-4.88l-10.61-19.69.06,26.16h-6.47v-40.01h5.79l13.73,26.16,13.68-26.16Z"/><path class="z2" d="m426.26,695.33l-4.03-9.36h-19.47l-4.03,9.36h-7.38l18.1-40.01h5.96l18.1,40.01h-7.26Zm-21.11-15.04h14.64l-7.32-17.03-7.32,17.03Z"/><path class="z2" d="m477,695.33h-7.95l-6.87-12.77c-.64-1.21-1.44-2.06-2.38-2.55-.95-.49-2.14-.74-3.58-.74h-5.56v16.06h-7.21v-40.01h17.71c4.54,0,7.99,1.01,10.36,3.04,2.36,2.02,3.55,4.95,3.55,8.77,0,3.07-.86,5.59-2.58,7.58-1.72,1.99-4.15,3.28-7.29,3.89,2.12.57,3.82,2.06,5.11,4.48l6.7,12.26Zm-10.78-23.24c1.29-1.04,1.93-2.64,1.93-4.79s-.64-3.79-1.93-4.8c-1.29-1-3.31-1.5-6.07-1.5h-9.53v12.66h9.53c2.76,0,4.79-.52,6.07-1.56Z"/><path class="z2" d="m523.36,695.33h-8.91l-18.56-18.61v18.61h-7.32v-40.01h7.32v17.88l17.82-17.88h8.74l-19.35,19.24,20.26,20.77Z"/><path class="z2" d="m531.7,695.33v-40.01h26.79v5.79h-19.64v11.01h18.5v5.73h-18.5v11.69h19.64v5.79h-26.79Z"/><path class="z2" d="m580.28,695.33v-33.99h-13.05v-6.02h33.43v6.02h-13.05v33.99h-7.32Z"/><path class="z2" d="m611.33,695.33v-40.01h7.32v40.01h-7.32Z"/><path class="z2" d="m659.85,655.32h6.87v40.01h-5.5l-21.45-27.92v27.92h-6.81v-40.01h5.45l21.45,27.87v-27.87Z"/><path class="z2" d="m714.39,673.71v19.18c-1.82.91-4.02,1.63-6.61,2.16-2.59.53-5.23.79-7.92.79-4.12,0-7.7-.82-10.73-2.47-3.03-1.65-5.34-4.01-6.95-7.09-1.61-3.08-2.41-6.74-2.41-10.98s.8-7.84,2.41-10.92c1.61-3.08,3.9-5.45,6.87-7.09,2.97-1.65,6.46-2.47,10.47-2.47,2.8,0,5.43.41,7.89,1.22,2.46.81,4.5,1.98,6.13,3.49l-2.44,5.28c-1.85-1.44-3.68-2.47-5.48-3.09-1.8-.62-3.77-.94-5.93-.94-4.12,0-7.24,1.22-9.34,3.66-2.1,2.44-3.15,6.06-3.15,10.87,0,9.84,4.31,14.75,12.94,14.75,2.57,0,5.14-.36,7.72-1.08v-10.04h-8.63v-5.22h15.15Z"/><path class="z1" d="m54.23,563.95c0-1.89.95-4.74,2.53-7.26l98.5-141.76h-53.67c-19.57,0-28.41,15.47-33.47,29.05-2.84,7.58-5.05,12.95-8.52,12.95-2.21,0-3.79-1.58-3.79-3.79v-30.94c0-6.95,4.42-11.05,11.68-11.05h113.97c5.68,0,9.16,3.16,9.16,8.21,0,1.89-.63,4.74-2.53,7.26l-98.5,141.76h56.51c19.58,0,29.05-15.79,33.78-30.31,2.84-7.89,5.05-13.26,8.52-13.26,2.21,0,3.47,1.58,3.47,4.1v32.2c0,6.95-4.42,11.05-11.37,11.05H63.38c-5.68,0-9.16-3.16-9.16-8.21Z"/><path class="z1" d="m210.83,532.38c0-38.2,45.46-52.41,104.82-53.04v-25.26c0-28.73-14.84-42.62-35.99-42.62s-24.31,15.47-27.47,32.83c-1.89,10.1-5.05,19.26-18.63,19.26-10.73,0-16.73-6.31-16.73-15.79,0-18.94,23.36-39.78,65.35-39.78s69.46,18.63,69.46,58.09v89.03c0,5.37,1.26,6.95,4.1,8.52,2.53,1.26,3.47,1.89,3.47,3.79,0,4.74-7.89,7.89-17.05,7.89-15.16,0-24.94-8.52-26.52-22.73-11.68,14.21-29.99,22.73-51.78,22.73-31.89,0-53.04-16.73-53.04-42.94Zm72.62,29.05c12.31,0,24.31-5.37,32.2-14.21v-59.04c-6.31-2.53-12.63-4.1-21.15-4.1-28.73,0-48.62,14.52-48.62,39.15,0,22.73,16.73,38.2,37.57,38.2Z"/><path class="z1" d="m385.11,568.69c0-1.58,1.26-2.84,2.53-4.1,2.21-2.53,4.42-4.74,4.42-10.1v-184.7c0-4.74-2.21-6.95-4.42-9.47-1.89-1.89-3.16-3.16-3.16-5.37,0-2.53,1.89-3.79,4.1-3.79h28.42c6.63,0,11.05,4.42,11.05,11.37v191.96c0,5.37,2.21,7.58,4.42,10.1,1.58,1.26,2.84,2.53,2.84,4.1,0,2.53-1.58,3.47-3.79,3.47h-42.94c-2.21,0-3.47-.95-3.47-3.47Z"/><path class="z1" d="m464.35,568.69c0-1.58,1.26-2.84,2.53-4.1,2.21-2.53,4.42-4.74,4.42-10.1v-124.71c0-4.74-2.21-6.95-4.42-9.47-1.89-1.89-3.16-3.16-3.16-5.37,0-2.53,1.89-3.79,4.1-3.79h28.42c6.63,0,11.05,4.42,11.05,11.37v131.97c0,5.37,2.21,7.58,4.42,10.1,1.58,1.26,2.84,2.53,2.84,4.1,0,2.53-1.58,3.47-3.79,3.47h-42.94c-2.21,0-3.47-.95-3.47-3.47Zm2.53-201.11c0-12.31,8.52-20.52,21.47-20.52s21.15,8.21,21.15,20.52-8.52,20.84-21.15,20.84-21.47-8.21-21.47-20.84Z"/><path class="z1" d="m536.97,491.65c0-49.57,32.52-83.67,82.09-83.67,36.62,0,61.25,18.31,61.25,44.83,0,33.15-37.89,46.09-105.13,47.04,6.31,29.99,24.94,55.25,56.51,55.25,27.47,0,41.36-16.73,45.78-22.73,1.58-2.21,2.53-3.16,3.79-3.16.95,0,1.58.95,1.58,4.1,0,15.79-21.47,41.99-65.04,41.99-47.99,0-80.82-32.52-80.82-83.67Zm37.57,4.42c53.04-1.26,71.98-16.42,71.98-43.88,0-23.68-12-40.73-30.62-40.73-26.21,0-43.25,29.05-43.25,64.41,0,6.95.63,13.58,1.89,20.21Z"/><path class="z1" d="m701.46,563.95c0-1.89.95-4.74,2.53-7.26l98.5-141.76h-53.67c-19.58,0-28.42,15.47-33.47,29.05-2.84,7.58-5.05,12.95-8.52,12.95-2.21,0-3.79-1.58-3.79-3.79v-30.94c0-6.95,4.42-11.05,11.68-11.05h113.97c5.68,0,9.16,3.16,9.16,8.21,0,1.89-.63,4.74-2.53,7.26l-98.5,141.76h56.51c19.57,0,29.05-15.79,33.78-30.31,2.84-7.89,5.05-13.26,8.52-13.26,2.21,0,3.47,1.58,3.47,4.1v32.2c0,6.95-4.42,11.05-11.37,11.05h-117.13c-5.68,0-9.16-3.16-9.16-8.21Z"/><path class="z1" d="m858.06,532.38c0-38.2,45.46-52.41,104.82-53.04v-25.26c0-28.73-14.84-42.62-35.99-42.62s-24.31,15.47-27.47,32.83c-1.89,10.1-5.05,19.26-18.63,19.26-10.73,0-16.73-6.31-16.73-15.79,0-18.94,23.36-39.78,65.35-39.78s69.46,18.63,69.46,58.09v89.03c0,5.37,1.26,6.95,4.1,8.52,2.53,1.26,3.47,1.89,3.47,3.79,0,4.74-7.89,7.89-17.05,7.89-15.16,0-24.94-8.52-26.52-22.73-11.68,14.21-29.99,22.73-51.78,22.73-31.89,0-53.04-16.73-53.04-42.94Zm72.62,29.05c12.31,0,24.31-5.37,32.2-14.21v-59.04c-6.31-2.53-12.63-4.1-21.15-4.1-28.73,0-48.62,14.52-48.62,39.15,0,22.73,16.73,38.2,37.57,38.2Z"/><path class="z2" d="m643.87,148.91l-105.91-104.46c-1.43-1.41-3.36-2.19-5.36-2.18-3.36.13-8.48-.66-10.96,2.29,0,0-31.78,32.17-31.78,32.17-3.97,4-2.21,10.63,3.07,12.53,2.9,1.19,6.22.63,8.42-1.6l23.24-23.51c2.93-2.97,7.71-3.01,10.68-.08,17.34,17.1,71.66,70.69,89.01,87.8,2.97,2.93,3,7.71.06,10.69l-35.46,35.95c-7.97,6.77-16.67,5.09-26.35-2.63-13.97-10.34-31.04-31.74-49.38-25.37-5.39,1.85-6.76,8.67-2.84,12.68,1.98,2.49,5.32,3.66,8.32,2.62,4.62-1.6,7.54.45,8.88,1.82h0c17.8,14.74,44.07,42.69,67.81,25.9,0,0,5.7-4.43,6.84-5.71,0,0,32.93-33.48,41.83-42.57,1.4-1.43,2.17-3.35,2.16-5.34-.11-3.37.65-8.51-2.29-10.98Zm-225.81,18.52l105.91,104.46c1.43,1.41,3.36,2.19,5.36,2.18,3.36-.13,8.48.66,10.96-2.29,0,0,31.78-32.17,31.78-32.17,3.97-4,2.21-10.63-3.07-12.53-2.9-1.19-6.22-.63-8.42,1.6l-23.24,23.51c-2.93,2.97-7.71,3.01-10.68.08-17.34-17.1-71.66-70.69-89.01-87.8-2.97-2.93-3-7.71-.06-10.69l35.46-35.95c7.97-6.77,16.67-5.09,26.35,2.63,13.97,10.34,31.04,31.74,49.38,25.37,5.39-1.85,6.76-8.67,2.84-12.68-1.98-2.49-5.32-3.66-8.32-2.62-4.62,1.6-7.54-.45-8.88-1.82h0c-17.8-14.74-44.07-42.69-67.81-25.9,0,0-5.7,4.43-6.84,5.71,0,0-32.93,33.48-41.83,42.57-1.4,1.43-2.17,3.35-2.16,5.34.11,3.37-.65,8.51,2.29,10.98Z"/></svg></div>
+      <p class="small" style="text-align:left;margin:0">Marketing de resultados para profissionais descomplicados</p>
+    </div>
+  </div>
+</section>
+
+</div><!-- /#frame -->
+</div><!-- /#stage -->
+
+<!-- Navigation -->
+<div id="nav" role="navigation" aria-label="Navegação dos slides">
+  <button id="prevBtn" aria-label="Slide anterior"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 13</span>
+  <button id="nextBtn" aria-label="Próximo slide"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const counter = document.getElementById('counter');
+  const dots = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  for(let i=0;i<total;i++){
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i===0?' active':'');
+    dot.dataset.index = i;
+    dot.addEventListener('click',()=>goTo(i));
+    dots.appendChild(dot);
+  }
+
+  function update(){
+    counter.textContent = (current+1) + ' / ' + total;
+    document.querySelectorAll('.dot').forEach((d,i)=>{
+      d.classList.toggle('active',i===current);
+    });
+    slides.forEach((s,i)=>{
+      s.classList.remove('active','exit-left','exit-right','enter-right','enter-left');
+      if(i===current){
+        s.classList.add('active');
+      }else if(i<current){
+        s.classList.add('exit-left');
+      }else{
+        s.classList.add('exit-right');
+      }
+    });
+    try{localStorage.setItem('od-slide-index',current)}catch(e){}
+  }
+
+  function goTo(n){
+    if(n<0||n>=total||n===current)return;
+    slides.forEach((s,i)=>{
+      s.classList.remove('active','exit-left','exit-right','enter-right','enter-left');
+      if(i===n){
+        s.classList.add('active');
+      }else if(i<n){
+        s.classList.add('exit-left');
+      }else{
+        s.classList.add('exit-right');
+      }
+    });
+    current=n;
+    update();
+  }
+
+  function next(){goTo(Math.min(current+1,total-1))}
+  function prev(){goTo(Math.max(current-1,0))}
+
+  prevBtn.addEventListener('click',prev);
+  nextBtn.addEventListener('click',next);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();next()}
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();prev()}
+  });
+
+  try{
+    const saved = parseInt(localStorage.getItem('od-slide-index'),10);
+    if(!isNaN(saved)&&saved>=0&&saved<total){
+      current=saved;
+      slides.forEach((s,i)=>{
+        s.classList.remove('active','exit-left','exit-right','enter-right','enter-left');
+        if(i===current){s.classList.add('active')}
+        else if(i<current){s.classList.add('exit-left')}
+        else{s.classList.add('exit-right')}
+      });
+    }
+  }catch(e){}
+  update();
+
+  // Quiz
+  const quizData = [
+    { q: "Existe um objetivo claro definido para o blog?", key: "objetivo" },
+    { q: "Há uma rotina editorial estabelecida (calendário, frequência)?", key: "rotina" },
+    { q: "Alguém é formalmente responsável pela manutenção do conteúdo?", key: "responsavel" },
+    { q: "O conteúdo é revisado e atualizado periodicamente?", key: "revisao" },
+    { q: "O blog responde a dúvidas reais do seu mercado ou cliente?", key: "mercado" },
+    { q: "O blog está conectado a uma função estratégica do negócio (gerar oportunidades, educar)?", key: "estrategia" },
+    { q: "Existe estrutura (tempo, orçamento, processo) para manter qualidade e constância?", key: "estrutura" },
+    { q: "Os conteúdos publicados geram resultados mensuráveis (tráfego, engajamento, leads)?", key: "resultados" }
+  ];
+  const quizEl = document.getElementById('quiz');
+  if(quizEl){
+    const answers = {};
+    quizData.forEach((item,idx)=>{
+      const div = document.createElement('div');
+      div.style.marginBottom = '8px';
+      const label = document.createElement('p');
+      label.style.fontSize = '16px';
+      label.style.fontWeight = '700';
+      label.style.marginBottom = '6px';
+      label.style.color = 'var(--fg-strong)';
+      label.textContent = (idx+1)+'. '+item.q;
+      div.appendChild(label);
+      ['Sim','Não'].forEach((opt,oi)=>{
+        const lbl = document.createElement('label');
+        lbl.className = 'quiz-option';
+        lbl.textContent = opt;
+        const inp = document.createElement('input');
+        inp.type = 'radio';
+        inp.name = 'quiz_'+idx;
+        inp.value = opt;
+        inp.addEventListener('change',()=>{
+          document.querySelectorAll('[name="quiz_'+idx+'"]').forEach(r=>r.closest('.quiz-option').classList.remove('selected'));
+          if(inp.checked){lbl.classList.add('selected');answers[item.key]=opt}
+          document.getElementById('quizCalc').style.display = Object.keys(answers).length===quizData.length ? 'inline-block' : 'none';
+        });
+        lbl.prepend(inp);
+        div.appendChild(lbl);
+      });
+      quizEl.appendChild(div);
+    });
+    document.getElementById('quizCalc').addEventListener('click',()=>{
+      const score = quizData.filter(item => answers[item.key]==='Sim').length;
+      const pct = Math.round(score/quizData.length*100);
+      const titleEl = document.getElementById('resultTitle');
+      const textEl = document.getElementById('resultText');
+      const fillEl = document.getElementById('scoreFill');
+      if(score>=6){
+        titleEl.textContent = 'Blog é um ativo viável para você';
+        textEl.innerHTML = 'Sua empresa tem bases sólidas para manter um blog com qualidade. Invista em estrutura editorial e colha os resultados. % acerto: '+pct+'%';
+      }else if(score>=3){
+        titleEl.textContent = 'Blog precisa de estrutura antes de começar';
+        textEl.innerHTML = 'Você tem potencial, mas ainda faltam pilares importantes. Resolva objetivo, rotina e responsável antes de criar o canal. % acerto: '+pct+'%';
+      }else{
+        titleEl.textContent = 'Melhor não criar um blog agora';
+        textEl.innerHTML = 'Sua empresa ainda não reúne as condições mínimas. Foque em páginas institucionais e canais mais simples. % acerto: '+pct+'%';
+      }
+      fillEl.style.width = pct+'%';
+      document.getElementById('quizResult').classList.add('visible');
+    });
+  }
+
+  // Scale to fit
+  function scaleFrame(){
+    const frame=document.getElementById('frame');
+    const stage=document.getElementById('stage');
+    const sw=stage.clientWidth,sh=stage.clientHeight;
+    const sx=sw/1920,sy=sh/1080;
+    const s=Math.min(sx,sy);
+    frame.style.transform='scale('+s+')';
+  }
+  scaleFrame();
+  window.addEventListener('resize',scaleFrame);
+})();
+</script>
+</body>
+</html>
